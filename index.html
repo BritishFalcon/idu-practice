@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IDU practice</title>
+<style>body{margin:0;background:#0b141d;color:#e5edf3;font:16px/1.55 system-ui}main{margin:25vh auto;padding:24px;max-width:28rem}small{color:#6de2c6;letter-spacing:.16em}h1{font-weight:550;font-size:30px;margin:.35em 0}p{color:#bed0db}</style></head>
+<body><main><small>ZM309 / IDU-680</small><h1>Ground practice</h1><p id="status" role="status">Open the full shared link to start the emulator.</p></main>
+<script type="module">
+const message=document.getElementById('status');
+const secret=location.hash.slice(1);
+if(secret){
+  message.textContent='Loading the emulator…';
+  try {
+    const raw=Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const res=await fetch('practice.bin?refresh='+Date.now(),{cache:'no-store'});
+    if(!res.ok)throw new Error('network');
+    const bytes=new Uint8Array(await res.arrayBuffer());
+    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+    const html=new TextDecoder().decode(data);
+    document.open();document.write(html);document.close();
+  } catch(e) {
+    message.textContent=e.message==='network'||e instanceof TypeError?'The emulator is unavailable. Check your connection and reload.':'This link is incomplete or invalid. Open the original shared link.';
+  }
+}
+</script></body></html>
